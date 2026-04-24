@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VAARI Portfolio Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>VAARI Portfolio Tracker</h1>
+
+    <div class="container">
+        <h2>Add Investment</h2>
+
+        <input type="text" id="asset" placeholder="Stock / Asset Name">
+        <input type="number" id="quantity" placeholder="Quantity">
+        <input type="number" id="buyPrice" placeholder="Buy Price">
+        <input type="number" id="currentPrice" placeholder="Current Price">
+
+        <button onclick="addInvestment()">Add</button>
+    </div>
+
+    <div class="container">
+        <h2>Portfolio</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Qty</th>
+                    <th>Invested</th>
+                    <th>Current Value</th>
+                    <th>P/L</th>
+                </tr>
+            </thead>
+            <tbody id="portfolioTable"></tbody>
+        </table>
+    </div>
+
+    <div class="summary">
+        <h2>Total Investment: ₹<span id="totalInvested">0</span></h2>
+        <h2>Total Value: ₹<span id="totalValue">0</span></h2>
+        <h2>Total Profit/Loss: ₹<span id="totalPL">0</span></h2>
+    </div>
+
+<script src="script.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    color: #38bdf8;
+}
+
+.container {
+    margin: 20px auto;
+    padding: 20px;
+    background: #1e293b;
+    width: 60%;
+    border-radius: 10px;
+}
+
+input {
+    padding: 10px;
+    margin: 5px;
+    width: 150px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #38bdf8;
+    border: none;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 10px;
+}
+
+.summary {
+    margin-top: 30px;
+}
+let portfolio = [];
+
+function addInvestment() {
+    let asset = document.getElementById("asset").value;
+    let qty = parseFloat(document.getElementById("quantity").value);
+    let buy = parseFloat(document.getElementById("buyPrice").value);
+    let current = parseFloat(document.getElementById("currentPrice").value);
+
+    if (!asset || !qty || !buy || !current) {
+        alert("Fill all fields");
+        return;
+    }
+
+    let invested = qty * buy;
+    let value = qty * current;
+    let pl = value - invested;
+
+    portfolio.push({ asset, qty, invested, value, pl });
+
+    updateTable();
+}
+
+function updateTable() {
+    let table = document.getElementById("portfolioTable");
+    table.innerHTML = "";
+
+    let totalInvested = 0;
+    let totalValue = 0;
+
+    portfolio.forEach(item => {
+        let row = `<tr>
+            <td>${item.asset}</td>
+            <td>${item.qty}</td>
+            <td>${item.invested.toFixed(2)}</td>
+            <td>${item.value.toFixed(2)}</td>
+            <td style="color:${item.pl >= 0 ? 'lightgreen' : 'red'}">
+                ${item.pl.toFixed(2)}
+            </td>
+        </tr>`;
+
+        table.innerHTML += row;
+
+        totalInvested += item.invested;
+        totalValue += item.value;
+    });
+
+    document.getElementById("totalInvested").innerText = totalInvested.toFixed(2);
+    document.getElementById("totalValue").innerText = totalValue.toFixed(2);
+    document.getElementById("totalPL").innerText = (totalValue - totalInvested).toFixed(2);
+}
